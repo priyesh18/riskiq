@@ -64,7 +64,7 @@ See `content/packs/000-examples.js` for one gold example of each format. Match t
 `node tools/check.mjs content/packs/<your-file>.js` must print OK. `node test.mjs` runs the engine tests and checks every pack.
 
 ## Drafts
-`content/drafts/` holds packs that are written but unreviewed. The app never loads them. Ship a draft by reviewing it, moving it into `content/packs/` and running `node tools/packs.mjs`. The app hides any topic with fewer than 5 shipped items.
+Put unreviewed packs in `content/drafts/`; the app never loads them. To ship one, review it, move it into `content/packs/` and run `node tools/packs.mjs`. The app hides any topic with fewer than 5 shipped items.
 
 ## Refill loop
 The learner exports a progress code from Settings → Export. Decode it with `node tools/decode.mjs <code>` to see topic levels, weak items and the bank version. Then write a new pack aimed at the weak topics and the next tier, review it with a separate agent, run `node tools/packs.mjs` (this lists the pack in index.html and sw.js and bumps the cache), run `node test.mjs`, and push.
