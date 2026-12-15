@@ -300,7 +300,7 @@ function submit(item, answer, bet) {
     : res.score > 0 ? pick(["Partly there.", "Half the findings.", "Close — read on."]) : pick(["Finding raised.", "Not quite.", "The examiner noticed."]);
   let detail = "";
   if (item.format === "num") detail = `<p><b>Answer: ${item.answer}${esc(item.unit)}</b> ${Number.isFinite(answer) ? `· you said ${answer}${esc(item.unit)}` : ""}</p>`;
-  if (item.format === "flaw") detail = `<p><b>${res.hits}/${item.flaws.length} found</b>${res.falseAlarms ? ` · ${res.falseAlarms} false alarm${res.falseAlarms > 1 ? "s" : ""}` : ""}</p>`;
+  if (item.format === "flaw") detail = `<p><b>${res.hits}/${item.flaws.length} found</b>${res.falseAlarms ? ` · ${res.falseAlarms} false alarm${res.falseAlarms > 1 ? "s" : ""}` : ""} <span class="muted">· scroll up: each flaw is explained on its line</span></p>`;
   if (item.format === "chain") detail = `<p><b>Meeting score: ${Math.round(res.score * 100)}%</b></p>`;
   const card = item.card && CARD[item.card] ? CARD[item.card] : topicCards(item.topic)[0];
   res.correct ? FX.right() : FX.wrong();

@@ -1,5 +1,5 @@
 // Cache-first so the app works fully offline. tools/packs.mjs bumps CACHE whenever packs change; bump it by hand for other edits.
-const CACHE = "riskiq-v4";
+const CACHE = "riskiq-v5";
 const FILES = ["./", "index.html", "style.css", "engine.js", "mascot.js", "fx.js", "app.js", "manifest.json", "icon-180.png", "icon-512.png", "content/topics.js",
   // PACKS:START
   "content/packs/000-examples.js",
