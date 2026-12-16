@@ -155,3 +155,11 @@ table.cal { width: 100%; border-collapse: collapse; font-size: 15px; } table.cal
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
 .boss-banner { background: linear-gradient(135deg, #2b1055, #7597de); color: #fff; border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* glossary + plain-words */
+.term { text-decoration: underline dotted; text-decoration-color: var(--purple); text-underline-offset: 3px; cursor: help; }
+.gloss { position: fixed; left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60; max-width: 536px; margin: 0 auto;
+  background: var(--ink); color: var(--bg); padding: 14px 16px; border-radius: 16px; font-size: 15px; line-height: 1.4; box-shadow: 0 8px 30px rgba(0,0,0,.3); animation: in .15s ease; }
+.plain { background: var(--surface); border-radius: 12px; padding: 10px 12px; font-size: 16px; border: 2px solid var(--line); }
+.plain b { color: var(--green-d); }
+@media (prefers-color-scheme: dark) { .plain b { color: var(--green); } }

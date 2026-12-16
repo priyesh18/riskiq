@@ -18,7 +18,7 @@ function load() {
     const s = JSON.parse(raw);
     const fresh = E.newState(TOPICS);
     // New topics/fields added in later versions get defaults.
-    return { ...fresh, ...s, level: { ...fresh.level, ...s.level }, wins: { ...fresh.wins, ...s.wins }, cal: { ...fresh.cal, ...s.cal } };
+    return E.migrate({ ...fresh, ...s, v: s.v ?? 1, level: { ...fresh.level, ...s.level }, wins: { ...fresh.wins, ...s.wins }, cal: { ...fresh.cal, ...s.cal } });
   } catch { return null; }
 }
 let S = load();
@@ -29,7 +29,13 @@ FX.sound = S.sound;
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+// Glossary terms become tappable. Built once: longest terms first so "IFRS 9" wins over shorter matches.
+const GLOSS = BANK.glossary || {};
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TERM_RE = new RegExp(`(?<![A-Za-z])(${Object.keys(GLOSS).sort((a, b) => b.length - a.length).map((k) => reEsc(esc(k))).join("|")})(?=s?(?![A-Za-z]))`, "g");
+const unesc = (s) => s.replace(/&amp;/g, "&");
+const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>")
+  .replace(TERM_RE, (m) => `<span class="term" data-t="${m}">${m}</span>`);
 const stars = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 const FORMAT_NAME = { mcq: "Concept", coef: "Read the numbers", flaw: "Spot the flaw", chain: "Role-play", num: "Estimate" };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -42,6 +48,19 @@ function show(html, acts = {}) {
   app.innerHTML = `<div class="screen">${html}</div>`;
   window.scrollTo(0, 0);
 }
+// Tapping a glossary term shows its meaning and does not trigger the button it sits in.
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".term");
+  document.querySelector(".gloss")?.remove();
+  if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  const key = unesc(t.dataset.t);
+  const box = document.createElement("div");
+  box.className = "gloss"; box.setAttribute("role", "tooltip");
+  box.innerHTML = `<b>${esc(key)}</b> — ${esc(GLOSS[key])}`;
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 7000);
+}, true);
 app.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
@@ -319,6 +338,7 @@ function submit(item, answer, bet) {
       <div class="grow"><div class="verdict">${verdict}</div>
       <div class="xpgain">${ev.xp >= 0 ? "+" : ""}${ev.xp} XP${bonus}${S.combo >= 2 ? ` · 🔥×${S.combo}` : comboBefore >= 3 && !res.correct ? " · combo lost" : ""}</div></div></div>
     ${detail}
+    ${item.simple ? `<div class="plain"><b>In plain words:</b> ${fmt(item.simple)}</div>` : ""}
     <p>${fmt(item.why)}</p>
     <div class="atwork"><b>At work:</b> ${fmt(item.atWork)}</div>
     <div class="row">

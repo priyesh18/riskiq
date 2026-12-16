@@ -6,16 +6,16 @@ self.RISKIQ.cards.push(
     title: "Reading log models",
     slides: [
       {
-        h: "Three functional forms",
-        b: "**Log-level** ln y = a + βx: a Δx multiplies y by exp(βΔx). **Level-log** y = a + β ln x: a 1% rise in x adds about β/100 units to y. **Log-log** ln y = a + β ln x: β is an elasticity, and the exact effect of a g% move is (1+g)^β − 1."
+        h: "Three model shapes",
+        b: "**Log-level:** ln y = a + βx. A change Δx multiplies y by exp(βΔx). **Level-log:** y = a + β ln x. A 1% rise in x adds about β/100 to y. **Log-log:** ln y = a + β ln x. β is an elasticity. A g% move in x changes y by (1+g)^β − 1."
       },
       {
-        h: "Approximation drift",
-        b: "'β × Δx ≈ % change' only holds when β·Δx is small. At 0.36 it is off by about 7 points; at 0.8 it is badly wrong. Stress scenarios are big moves, so always compute exp(β·Δx) − 1 and (1+g)^β − 1."
+        h: "Shortcuts break on big moves",
+        b: "The rule 'β × Δx ≈ % change' works only when β × Δx is small. At 0.36 it is off by about 7 points. At 0.8 it is badly wrong. Stress scenarios are big moves. So use the exact form: exp(β × Δx) − 1."
       },
       {
-        h: "Retransformation",
-        b: "OLS in logs gives E[ln y], not E[y]. exp(fitted) is closer to a median. Under normal errors, E[y] ≈ exp(fitted + σ²/2); with non-normal errors use Duan smearing. If σ² grows in stress, the correction grows too."
+        h: "Converting back to levels",
+        b: "A model in logs predicts the average of ln y, not the average of y. Taking exp of the prediction gives something closer to the median. Under normal errors, E[y] ≈ exp(fitted + σ²/2). Other error shapes need Duan smearing. In stress, σ² can grow, so the correction grows too."
       }
     ]
   },
@@ -26,15 +26,15 @@ self.RISKIQ.cards.push(
     slides: [
       {
         h: "Coefficients live in log-odds",
-        b: "A logit β is the change in ln(odds). exp(β) is an **odds ratio**, which is not a risk ratio. Only when PD is small does odds ≈ probability, and stress pushes PDs out of that zone."
+        b: "A logit coefficient β is the change in the log of the odds. exp(β) is an **odds ratio**. An odds ratio is not a risk ratio. Odds and probability are nearly equal only when PD is small. Stress pushes PDs out of that small range."
       },
       {
         h: "Marginal effects move with PD",
-        b: "∂p/∂x = β·p(1−p). The same β moves a 20% PD about 16 times as many percentage points as a 1% PD per unit of x. Always state the baseline. For a portfolio, average the individual effects (**AME**) or just push the scenario through each loan."
+        b: "The effect on PD is β·p(1−p). The same β moves a 20% PD about 16 times as many points as a 1% PD. Always state the starting PD. For a portfolio, average the loan-by-loan effects (**AME**), or push the scenario through each loan."
       },
       {
         h: "Bounded rates and scales",
-        b: "For rates in [0,1] with zeros use a **fractional logit** (binomial quasi-likelihood, robust SEs), not OLS on ln(y). Logit and probit coefficients are on different scales (logit ≈ 1.6–1.8× probit), so compare predicted PDs, not raw betas."
+        b: "For rates between 0 and 1 that include zeros, use a **fractional logit** with robust standard errors (SEs). Do not use OLS on ln(y). Logit coefficients are about 1.6 to 1.8 times probit ones. So compare predicted PDs, not raw coefficients."
       }
     ]
   },
@@ -44,16 +44,16 @@ self.RISKIQ.cards.push(
     title: "Omitted variables and collinearity",
     slides: [
       {
-        h: "OVB has a formula",
-        b: "Short-regression β = true β + γ·δ, where γ is the omitted variable's effect on y and δ is its slope on the included x. Sign of bias = sign(γ) × sign(δ). Say the direction out loud before you defend a coefficient."
+        h: "Omitted variable bias has a formula",
+        b: "A short regression's β = true β + γ·δ. Here γ is the missing variable's effect on y. δ is its slope on the variable you kept. The bias has the sign of γ times δ. State that direction before you defend a coefficient."
       },
       {
         h: "Collinearity: variance, not bias",
-        b: "High VIF inflates standard errors and makes signs unstable between samples. It does not bias OLS. Dropping a relevant variable to cure it *does* create OVB. Joint F-tests can reject while every t-stat is insignificant."
+        b: "Collinearity means inputs move together. High variance inflation factor (VIF) values make standard errors larger. Signs can then flip between samples. Collinearity does not bias OLS. Dropping a needed variable to fix it does cause bias."
       },
       {
         h: "Partial vs total effects",
-        b: "Each coefficient holds the others fixed. In a scenario where unemployment, GDP and HPI move together, the projection uses the sum of all terms. Quoting one β as 'the effect of unemployment' misleads, and a scenario that breaks the historical correlation can break the model."
+        b: "Each coefficient holds the other inputs fixed. In a scenario, unemployment, GDP and house prices (HPI) move together. The projection adds up all the terms. Quoting one coefficient as 'the effect of unemployment' misleads."
       }
     ]
   },
@@ -64,15 +64,15 @@ self.RISKIQ.cards.push(
     slides: [
       {
         h: "Fix the right problem",
-        b: "White (robust) SEs fix heteroskedasticity only. Serial correlation needs HAC/Newey-West or dynamics. Weighted least squares buys efficiency, not unbiasedness. None of these repair an omitted variable or an endogenous regressor."
+        b: "White (robust) standard errors fix only uneven error spread. Errors linked over time need HAC (Newey-West) standard errors, or a dynamic model. Weighted least squares gives efficiency, not unbiasedness. None of these fix a missing variable."
       },
       {
         h: "Who shares the shock?",
-        b: "In a bank panel, macro variables are the same for every bank in a quarter, so errors are correlated within quarter. Clustering by bank alone can badly understate SEs; the effective sample size for a macro coefficient is closer to the number of quarters."
+        b: "In a bank panel, macro inputs are the same for every bank in a quarter. So errors are linked within each quarter. Clustering by bank alone can understate standard errors badly. For a macro coefficient, the real sample size is about the number of quarters."
       },
       {
         h: "Search inflates significance",
-        b: "Try 20 irrelevant candidates at 5% and P(at least one 'significant') ≈ 64%. Stepwise selection, holdout-driven tweaks and unlogged specifications make the final p-values meaningless. Log every spec tried and keep a holdout untouched."
+        b: "Try 20 irrelevant inputs at 5% significance. The chance that at least one looks significant is about 64%. Stepwise selection, tweaks driven by the holdout test, and unlogged models make p-values meaningless. Log every model you try."
       }
     ]
   },
@@ -83,15 +83,15 @@ self.RISKIQ.cards.push(
     slides: [
       {
         h: "Main effects are conditional",
-        b: "With x₁, x₂ and x₁×x₂, the coefficient on x₁ is its effect **when x₂ = 0**. If x₂ is FICO or LTV, zero is outside the data and the 'main effect' is an extrapolation. The slope at a relevant x₂ is β₁ + β₃·x₂."
+        b: "With x₁, x₂ and x₁×x₂, the x₁ coefficient is its effect **when x₂ = 0**. If x₂ is FICO or LTV, zero is outside the data. So the 'main effect' is an extrapolation. The slope at a real x₂ is β₁ + β₃·x₂."
       },
       {
         h: "Center first",
-        b: "Centering x₂ at a meaningful value (portfolio mean) makes the main effect the effect for a typical borrower and cuts the correlation between main terms and the product. Fit is unchanged; interpretation improves."
+        b: "Center x₂ at a useful value, such as the portfolio average. Then the main effect is the effect for a typical borrower. Centering also reduces correlation between the main terms and the product. The fit does not change. The meaning becomes clearer."
       },
       {
         h: "Importance depends on the question",
-        b: "Standardized betas rank drivers by effect per historical SD. A stress scenario moves each driver by its own amount, so contribution = β × scenario move. Rank on that, and attribute by driver."
+        b: "Standardized coefficients rank drivers by effect per historical standard deviation (SD). A stress scenario moves each driver by its own amount. So contribution = β × scenario move. Rank drivers on that, and split results by driver."
       }
     ]
   },
@@ -103,7 +103,7 @@ self.RISKIQ.items.push(
     tier: 1,
     format: "coef",
     card: "reg-logs",
-    q: "Your CRE model is log-log. In the scenario the CRE price index falls 20%, with vacancy unchanged. What happens to the projected NCO rate?",
+    q: "Your commercial real estate (CRE) model is log-log. In the scenario, the CRE price index falls 20%. Vacancy stays the same. What happens to the projected net charge-off (NCO) rate?",
     exhibit: {
       type: "table",
       head: [
@@ -128,7 +128,7 @@ self.RISKIQ.items.push(
           "0.03"
         ],
         [
-          "Dep. var: ln(CRE NCO rate)",
+          "What the model predicts: ln(CRE NCO rate)",
           "",
           ""
         ]
@@ -138,23 +138,24 @@ self.RISKIQ.items.push(
       {
         t: "It rises by about 40% (0.8^−1.5 ≈ 1.40)",
         ok: true,
-        why: "Correct. In a log-log model the effect of a price ratio of 0.8 is 0.8^(−1.5) = 1.397, so about +40%."
+        why: "Correct. In a log-log model, a price ratio of 0.8 has effect 0.8^(−1.5) = 1.397. So NCO rises about 40%."
       },
       {
         t: "It rises by 30% (1.5 × 20%)",
-        why: "That uses the elasticity as a linear rule. It is only a good approximation for small moves, and 20% is not small. The error here is about 10 points."
+        why: "This uses the elasticity as a simple rule. That works only for small moves. A 20% move is not small. The error here is about 10 points."
       },
       {
         t: "It rises by about 33% (1.5 × ln 0.8 = 0.335)",
-        why: "Tempting: you correctly take the log of the price ratio, but then you read the resulting 0.335 as a percentage. It is a change in ln(NCO), so you must exponentiate: exp(0.335) = 1.40."
+        why: "This is tempting. You take the log of the price ratio correctly. But then you read 0.335 as a percentage. It is a change in ln(NCO). You must use exp(0.335) = 1.40."
       },
       {
         t: "It rises by 1.5 percentage points",
-        why: "The dependent variable is ln(NCO rate), so the effect is proportional, not additive in percentage points."
+        why: "The model predicts the log of the rate. So the effect is a multiple, not a number of percentage points."
       }
     ],
-    why: "ln y = a + β ln x ⇒ y₁/y₀ = (x₁/x₀)^β. With β = −1.5 and x₁/x₀ = 0.8: 0.8^−1.5 = 1.397. If the jump-off NCO rate is 0.50%, the projection is about 0.70%.",
-    atWork: "When quoting a log-log sensitivity to management, compute the ratio form (1+g)^β − 1 for the actual scenario move and show it next to the elasticity."
+    simple: "In a log-log model, a percent change in price multiplies the result. A 20% price fall lifts the NCO rate by about 40%, not 30%.",
+    why: "In a log-log model, y₁/y₀ = (x₁/x₀)^β. Here β = −1.5 and x₁/x₀ = 0.8. So 0.8^−1.5 = 1.397. From a starting NCO rate of 0.50%, the projection is about 0.70%.",
+    atWork: "When you quote a log-log sensitivity, compute the exact ratio for the scenario move: (1+g)^β − 1. Show it next to the elasticity."
   },
   {
     id: "reg-002",
@@ -162,7 +163,7 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "coef",
     card: "reg-logs",
-    q: "A card NCO model is level-log: the NCO rate is in percent, and the driver enters as ln(unemployment rate). Unemployment doubles from 4% to 8% in the scenario. Other drivers are unchanged. What is the projected change in NCO?",
+    q: "A card net charge-off (NCO) model is level-log. The NCO rate is in percent. The driver enters as the natural log (ln) of unemployment. Unemployment doubles from 4% to 8%. Other drivers do not change. What is the projected change in NCO?",
     exhibit: {
       type: "table",
       head: [
@@ -187,7 +188,7 @@ self.RISKIQ.items.push(
           "0.03"
         ],
         [
-          "Dep. var: card NCO rate (%)",
+          "What the model predicts: card NCO rate (%)",
           "",
           ""
         ]
@@ -197,23 +198,24 @@ self.RISKIQ.items.push(
       {
         t: "+0.62pp (0.90 × ln 2)",
         ok: true,
-        why: "Correct. In a level-log model, ΔNCO = β × Δln(x) = 0.90 × ln(8/4) = 0.90 × 0.693 = 0.62pp."
+        why: "Correct. In a level-log model, change in NCO = β × change in ln(x). So 0.90 × ln(8/4) = 0.90 × 0.693 = 0.62pp."
       },
       {
         t: "+3.6pp (0.90 × 4pp)",
-        why: "This treats the driver as if it entered in levels. The model uses ln(unemployment), so a 4pp move matters only through the ratio 8/4."
+        why: "This treats unemployment as if it entered in levels. The model uses its log. So a 4-point move matters only through the ratio 8/4."
       },
       {
         t: "+0.90pp, because the coefficient is the effect of a doubling",
-        why: "The coefficient is the effect of a one-unit change in the log, which is a multiplication by e ≈ 2.72, not by 2. A doubling is 0.693 of a log unit."
+        why: "The coefficient is the effect of one unit of log change. That is a multiple of e, about 2.72, not 2. A doubling is only 0.693 log units."
       },
       {
         t: "+90% on the NCO rate",
-        why: "That reads it as a log-level or elasticity form. In level-log the dependent variable is a level in percent, so the output is in percentage points of NCO."
+        why: "This reads the model as log-level or elasticity. In level-log, the output is a level in percent. So the answer is in points of NCO, not a percent change."
       }
     ],
-    why: "Level-log: y = a + β ln x ⇒ Δy = β·ln(x₁/x₀). Here 0.90 × 0.693 = 0.624pp. The effect is concave in x: going 8% → 16% adds the same 0.62pp as 4% → 8%.",
-    atWork: "Check which side of the equation carries the log before you describe a sensitivity. Say 'pp of NCO per doubling' for level-log, and '% of NCO per pp' for log-level."
+    simple: "This model uses the log of unemployment. Doubling unemployment adds 0.90 × ln 2, about 0.62 points, to the NCO rate.",
+    why: "In a level-log model, Δy = β × ln(x₁/x₀). Here 0.90 × 0.693 = 0.624pp. The effect depends on the ratio, not the size. Going from 8% to 16% adds the same 0.62pp as 4% to 8%.",
+    atWork: "Before you describe a sensitivity, check which side has the log. Say 'pp of NCO per doubling' for level-log. Say '% of NCO per pp' for log-level."
   },
   {
     id: "reg-003",
@@ -221,7 +223,7 @@ self.RISKIQ.items.push(
     tier: 1,
     format: "coef",
     card: "reg-logs",
-    q: "An auto NCO model includes a COVID dummy for 2020Q2–2021Q1 to absorb the period when stimulus and forbearance kept losses low. What does the dummy coefficient say?",
+    q: "An auto NCO model has a COVID dummy for 2020Q2 to 2021Q1. A dummy is a 0-or-1 flag. That period had stimulus payments and loan forbearance, which kept losses low. What does the dummy coefficient say?",
     exhibit: {
       type: "table",
       head: [
@@ -251,7 +253,7 @@ self.RISKIQ.items.push(
           "0.15"
         ],
         [
-          "Dep. var: ln(auto NCO rate)",
+          "What the model predicts: ln(auto NCO rate)",
           "",
           ""
         ]
@@ -261,23 +263,24 @@ self.RISKIQ.items.push(
       {
         t: "NCOs ran about 45% below what the other drivers predicted",
         ok: true,
-        why: "Correct. A dummy in a log-level model shifts ln(y) by β, so the multiplicative effect is exp(−0.60) − 1 = −45%."
+        why: "Correct. A dummy in a log-level model shifts ln(y) by β. So the multiplier is exp(−0.60) − 1 = −45%."
       },
       {
         t: "NCOs were 60% lower, because the −0.60 coefficient is a proportional effect in a log model",
-        why: "That reads β as a percentage. At −0.60 the shortcut is far off: exp(−0.60) = 0.549, so the shortfall is about 45%."
+        why: "This reads β as a percentage. At −0.60 that shortcut is far off. exp(−0.60) = 0.549, so the shortfall is about 45%."
       },
       {
         t: "NCOs were 0.60pp lower, the dummy shifting the rate by its coefficient in every quarter",
-        why: "The dependent variable is a log, so the dummy shifts the rate proportionally, not in percentage points."
+        why: "The model output is a log. So the dummy changes the rate by a multiple, not by points."
       },
       {
-        t: "A binary regressor cannot be read as a percentage effect; it only flags the quarters",
-        why: "It can. In a log-level model the dummy's exp(β) − 1 is exactly the proportional difference between dummy = 1 and dummy = 0, holding other drivers fixed."
+        t: "A 0-or-1 flag cannot be read as a percentage effect; it only marks the quarters",
+        why: "It can. In a log-level model, exp(β) − 1 is the exact difference between dummy = 1 and dummy = 0. Other drivers stay fixed."
       }
     ],
-    why: "ln y = … + β·D ⇒ y(D=1)/y(D=0) = exp(β) = exp(−0.60) = 0.549, i.e. −45%. In projections the dummy is 0, so the model assumes the stimulus-era suppression does not recur.",
-    atWork: "When you add an event dummy, translate it as exp(β) − 1 in the documentation and state what the projection assumes about the dummy."
+    simple: "In a log model, a 0-or-1 flag works as a multiplier. Here exp(−0.60) is 0.549, so NCOs ran about 45% lower in that period.",
+    why: "ln y = … + β·D, so y(D=1) / y(D=0) = exp(β) = exp(−0.60) = 0.549. That is −45%. In projections the dummy is 0. So the model assumes the stimulus effect does not return.",
+    atWork: "When you add an event dummy, write its effect as exp(β) − 1. State what the projection assumes about the dummy."
   },
   {
     id: "reg-004",
@@ -285,7 +288,7 @@ self.RISKIQ.items.push(
     tier: 1,
     format: "coef",
     card: "reg-logit",
-    q: "A logit auto-loan default model. A borrower currently has a 12-month PD of 2.0%. Their debt-to-income ratio rises by 10pp, nothing else changes. What is their new PD?",
+    q: "A logit model predicts auto-loan default. A borrower's 12-month probability of default (PD) is 2.0%. Their debt-to-income ratio (DTI) rises by 10 points. Nothing else changes. What is their new PD?",
     exhibit: {
       type: "table",
       head: [
@@ -310,7 +313,7 @@ self.RISKIQ.items.push(
           "0.02"
         ],
         [
-          "Dep. var: default within 12 months",
+          "What the model predicts: default within 12 months",
           "",
           ""
         ]
@@ -320,23 +323,24 @@ self.RISKIQ.items.push(
       {
         t: "About 2.95%",
         ok: true,
-        why: "Correct. Odds go from 0.0204 to 0.0204 × exp(0.40) = 0.0304, and PD = 0.0304 / 1.0304 = 2.95%."
+        why: "Correct. Odds go from 0.0204 to 0.0204 × exp(0.40) = 0.0304. Then PD = 0.0304 / 1.0304 = 2.95%."
       },
       {
         t: "About 2.8% (PD rises 40% in relative terms)",
-        why: "That treats β·Δx = 0.40 as a proportional change in PD. 0.40 is a change in log-odds. Odds rise 49%, which is close to the PD rise only when PD is tiny (here PD rises 47.7%)."
+        why: "This treats the 0.40 as a percent change in PD. But 0.40 is a change in log-odds. Odds rise 49%. PD rises 47.7%, close only because PD is small."
       },
       {
         t: "About 2.4% (PD rises 0.4pp)",
-        why: "That reads the 0.40 as percentage points of PD. It is a log-odds shift."
+        why: "This reads the 0.40 as percentage points of PD. But 0.40 is a shift in log-odds."
       },
       {
         t: "About 40%",
-        why: "That treats 0.40 as the new probability. Coefficients apply to the log-odds scale; you need to invert the logit."
+        why: "This treats 0.40 as the new probability. Coefficients apply to the log-odds scale. You must convert back to a probability."
       }
     ],
-    why: "Odds₀ = 0.02/0.98 = 0.02041. Odds₁ = 0.02041 × exp(0.04 × 10) = 0.02041 × 1.4918 = 0.03045. PD₁ = 0.03045/1.03045 = 2.95%. The odds ratio is 1.49, but the PD ratio is 1.48 only because the baseline is small.",
-    atWork: "When you describe a logit sensitivity, say 'odds ratio' and give the PD at a named baseline. Never state an odds ratio as 'X% more likely' for a high-PD segment."
+    simple: "The model works in odds, not directly in probabilities. A 10-point rise in DTI adds 0.40 to the log-odds. That lifts PD from 2.0% to 2.95%.",
+    why: "Odds₀ = 0.02 / 0.98 = 0.02041. Odds₁ = 0.02041 × exp(0.04 × 10) = 0.02041 × 1.4918 = 0.03045. PD₁ = 0.03045 / 1.03045 = 2.95%. The odds ratio is 1.49. The PD ratio is only 1.48, because the starting PD is small.",
+    atWork: "When you describe a logit sensitivity, say 'odds ratio' and give the PD at a named starting point. Never say 'X% more likely' for a high-PD segment."
   },
   {
     id: "reg-005",
@@ -344,12 +348,12 @@ self.RISKIQ.items.push(
     tier: 3,
     format: "coef",
     card: "reg-logit",
-    q: "One logit model is used for two segments with the same unemployment coefficient of 0.30 per pp. Unemployment rises 3pp in the scenario. Which statement about the PD response is right?",
+    q: "One logit model covers two segments. Both have the same unemployment coefficient, 0.30 per point. Unemployment rises 3 points in the scenario. Which statement about the PD response is right?",
     exhibit: {
       type: "table",
       head: [
         "Segment",
-        "Baseline 1-yr PD",
+        "Starting 1-year PD",
         "Unemployment coef (log-odds)"
       ],
       rows: [
@@ -365,32 +369,33 @@ self.RISKIQ.items.push(
         ],
         [
           "Scenario",
-          "Unemployment +3pp",
+          "Unemployment +3 points",
           "Other drivers fixed"
         ]
       ]
     },
     options: [
       {
-        t: "Subprime rises ~18pp (to ~38%); super-prime ~1.4pp (to ~2.4%), though its relative rise is larger",
+        t: "Subprime rises ~18 points (to ~38%); super-prime ~1.4 points (to ~2.4%), though its relative rise is larger",
         ok: true,
-        why: "Correct. Odds multiply by exp(0.90) = 2.46 in both. Subprime: odds 0.25 → 0.615, PD 38.1%. Super-prime: odds 0.0101 → 0.0248, PD 2.42%. Same β, very different pp moves."
+        why: "Correct. Odds multiply by exp(0.90) = 2.46 in both groups. Subprime: odds 0.25 → 0.615, PD 38.1%. Super-prime: odds 0.0101 → 0.0248, PD 2.42%. Same coefficient, very different point moves."
       },
       {
         t: "Both segments rise by the same number of percentage points because the coefficient is the same",
-        why: "The coefficient is the same in log-odds. In probability space the response is β·p(1−p), which is 16 times larger at p = 20% than at p = 1%."
+        why: "The coefficient is the same on the log-odds scale. But the PD effect is β × p × (1 − p). That is about 16 times larger at p = 20% than at p = 1%."
       },
       {
         t: "Both PDs are multiplied by exp(0.90) = 2.46, so subprime goes to about 49% and super-prime to 2.5%",
-        why: "That treats the odds ratio as a risk ratio. It only works for small p. At 20% it overshoots: the correct stressed PD is 38%."
+        why: "This treats the odds ratio as a risk ratio. That works only for small PDs. At 20% it overshoots. The correct stressed PD is 38%."
       },
       {
-        t: "Marginal effect β·p(1−p)·3 gives the exact answers: +0.9pp for super-prime and +14.4pp for subprime",
-        why: "The marginal effect is a local linear approximation. For a 3pp move at a 20% baseline it understates the change (14.4pp versus the exact 18.1pp) because the logistic curve is steepening."
+        t: "Marginal effect β·p(1−p)·3 gives the exact answers: +0.9 points for super-prime and +14.4 points for subprime",
+        why: "The marginal effect is a local straight-line guess. For a 3-point move from 20%, it understates the change. It gives 14.4 points, not the exact 18.1, because the curve gets steeper."
       }
     ],
-    why: "Super-prime: odds 0.010101 × 2.4596 = 0.024845, PD 2.42% (+1.42pp, 2.4×). Subprime: odds 0.25 × 2.4596 = 0.6149, PD 38.07% (+18.1pp, 1.9×). A single β drives wildly different absolute losses, because the effect depends on where the segment starts on the curve.",
-    atWork: "When a logit model feeds several segments, report stressed PDs by segment and the pp change. Do not reuse one 'odds ratio' headline across segments."
+    simple: "The same coefficient multiplies the odds in both segments. A 20% PD has more room to move, so it rises far more in points.",
+    why: "Super-prime: odds 0.010101 × 2.4596 = 0.024845, PD 2.42% (+1.42 points, 2.4×). Subprime: odds 0.25 × 2.4596 = 0.6149, PD 38.07% (+18.1 points, 1.9×). One coefficient gives very different losses. The effect depends on where each segment starts.",
+    atWork: "When one logit model feeds several segments, report stressed PDs and point changes by segment. Do not reuse one odds ratio for all segments."
   },
   {
     id: "reg-006",
@@ -398,28 +403,29 @@ self.RISKIQ.items.push(
     tier: 3,
     format: "mcq",
     card: "reg-logit",
-    q: "A loan-level HELOC default logit has a highly skewed PD distribution: most loans at 0.5–2%, a tail at 15–30%. The memo reports the 'marginal effect of LTV' computed at the mean of every covariate. A validator objects. What is the best reporting and use?",
+    q: "A home equity line of credit (HELOC) default logit has a skewed PD spread. Most loans sit at 0.5 to 2%. A tail sits at 15 to 30%. The memo reports the 'marginal effect of loan-to-value (LTV)', computed at the average of every input. A validator objects. What is the best way to report and use it?",
     options: [
       {
         t: "Report the average marginal effect, and for stress push the scenario through each loan and aggregate",
         ok: true,
-        why: "Correct. Marginal effects depend on each loan's p(1−p). The AME averages that heterogeneity, and a scenario simulation avoids relying on a local linear approximation at all."
+        why: "Correct. A marginal effect depends on each loan's p(1−p). The average marginal effect (AME) averages that spread. Running the scenario on each loan avoids a straight-line guess."
       },
       {
-        t: "Keep the marginal effect at the covariate means: the logit coefficient is constant, so the effect on PD must be constant too",
-        why: "The coefficient is constant, the probability effect is not. At the mean covariates you get the effect for a borrower who doesn't exist, and with a skewed book it can be far from the average effect."
+        t: "Keep the marginal effect at the average inputs. The coefficient is fixed, so the PD effect is fixed too",
+        why: "The coefficient is fixed, but the PD effect is not. At average inputs you get the effect for a borrower who does not exist. With a skewed book, that can be far from the true average."
       },
       {
-        t: "Report the odds ratio instead, since it is the same for every loan and needs no baseline PD",
-        why: "The odds ratio is constant but it is not the quantity that drives losses. A fixed odds ratio produces much larger absolute PD moves for riskier loans, which is exactly where the book's tail sits."
+        t: "Report the odds ratio instead, since it is the same for every loan and needs no starting PD",
+        why: "The odds ratio is fixed, but it is not what drives losses. A fixed odds ratio gives much bigger PD moves for riskier loans. Those loans sit in the tail."
       },
       {
         t: "Use the marginal effect at the median borrower, which is robust to the skew",
-        why: "The median borrower is just another point on a curved function. It's more representative than the mean in some books, but it still isn't the average of the individual effects."
+        why: "The median borrower is just one point on a curved function. It can be more typical than the average. But it is still not the average of the individual effects."
       }
     ],
-    why: "For a logit, ∂p/∂x = β·p(1−p). The function p(1−p) is nonlinear, so f(mean x) ≠ mean f(x). The AME averages the right thing; the scenario simulation (stress every loan, then sum) is better still because the shock is not marginal.",
-    atWork: "When asked 'what is the sensitivity of the portfolio to LTV?', answer with a shifted-scenario run on the whole book, not a marginal effect at a representative loan."
+    simple: "A logit's effect on PD depends on each loan's starting PD. So average the loan-by-loan effects, or run the stress on every loan and add up the results.",
+    why: "For a logit, ∂p/∂x = β·p(1−p). The function p(1−p) is curved, so f(average x) is not the average of f(x). The AME averages the right thing. A full scenario run on each loan is better still, because a stress is a large move.",
+    atWork: "When asked how sensitive the portfolio is to LTV, run the shifted scenario on the whole book. Do not quote a marginal effect for one typical loan."
   },
   {
     id: "reg-007",
@@ -427,28 +433,29 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "mcq",
     card: "reg-logit",
-    q: "You model annual card NCO rates by segment (rates between 0% and about 12%, several segment-years at exactly 0%). Reviewers dislike OLS on the raw rate because it can predict negative values. Which approach respects the bounds and keeps the zeros?",
+    q: "You model annual card NCO rates by segment. Rates sit between 0% and about 12%. Several segment-years are exactly 0%. Reviewers dislike ordinary least squares (OLS) on the raw rate, because it can predict negative rates. Which approach keeps predictions in bounds and handles the zeros?",
     options: [
       {
-        t: "A fractional logit (binomial quasi-likelihood, logit link, robust SEs)",
+        t: "A fractional logit (a logit model for rates, with robust standard errors)",
         ok: true,
-        why: "Correct. It keeps predictions in (0,1), accepts exact zeros, and is consistent as long as the conditional mean is correctly specified."
+        why: "Correct. It keeps predictions between 0 and 1. It accepts exact zeros. It is consistent if the model for the average outcome is right."
       },
       {
         t: "OLS on ln(rate), dropping the zero observations since the log is undefined there",
-        why: "Dropping zeros removes exactly the benign observations, which biases the sample toward worse outcomes. Retransformation bias also appears when you go back to the rate."
+        why: "Dropping zeros removes the good cases. That biases the sample toward worse outcomes. Converting back to the rate also adds bias."
       },
       {
         t: "Beta regression, which is built for rates bounded between 0 and 1",
-        why: "A standard beta regression requires outcomes strictly inside (0,1), so exact zeros break it unless you add a zero-inflation component or fudge the data."
+        why: "Standard beta regression needs values strictly between 0 and 1. Exact zeros break it, unless you add extra parts or change the data."
       },
       {
         t: "OLS on the raw rate, with predictions floored at zero after fitting to fix the negatives",
-        why: "Flooring is an ad hoc patch. It doesn't fix the linear-in-parameters response, and under stress the linear model can overshoot or distort the shape of the response."
+        why: "Flooring is an ad hoc patch. It does not fix the straight-line shape. Under stress, a linear model can overshoot or distort the response."
       }
     ],
-    why: "Papke–Wooldridge fractional logit models E[y|x] = Λ(xβ) directly, handling the zeros and ones, and robust SEs cover the fact that the binomial variance is only a working assumption. Interpretation follows the logit rules: marginal effects depend on the baseline.",
-    atWork: "For any bounded rate target (NCO rate, prepayment, LGD), try a fractional logit as a benchmark before defending a log transform or a floor."
+    simple: "A fractional logit keeps predictions between 0 and 1, and it handles exact zeros. Straight-line models can predict negative rates, so reviewers reject them.",
+    why: "The Papke–Wooldridge fractional logit models the average outcome, E[y|x], directly. It handles zeros and ones. Robust standard errors cover the fact that the binomial variance is only an assumption. Effects depend on the starting rate.",
+    atWork: "For any bounded rate target (NCO rate, prepayment rate, loss given default (LGD)), try a fractional logit as a benchmark. Do this before defending a log transform or a floor."
   },
   {
     id: "reg-008",
@@ -456,7 +463,7 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "coef",
     card: "reg-interact",
-    q: "A CRE default model interacts unemployment with a high-LTV flag (LTV above 80%). Unemployment rises 1pp. By how much does the default rate rise for the high-LTV segment, holding other drivers fixed?",
+    q: "A commercial real estate (CRE) default model has an interaction. Unemployment is interacted with a high loan-to-value (LTV) flag. The flag is 1 when LTV is above 80%. Unemployment rises 1 point. By how much does the default rate rise for high-LTV loans, holding other drivers fixed?",
     exhibit: {
       type: "table",
       head: [
@@ -486,7 +493,7 @@ self.RISKIQ.items.push(
           "0.02"
         ],
         [
-          "Dep. var: ln(default rate)",
+          "What the model predicts: ln(default rate)",
           "",
           ""
         ]
@@ -496,23 +503,24 @@ self.RISKIQ.items.push(
       {
         t: "About 17.4% (exp(0.10 + 0.06) − 1)",
         ok: true,
-        why: "Correct. For high-LTV loans the unemployment slope is the main effect plus the interaction: 0.10 + 0.06 = 0.16, and exp(0.16) = 1.174."
+        why: "Correct. For high-LTV loans, the unemployment slope is the main effect plus the interaction. That is 0.10 + 0.06 = 0.16. Then exp(0.16) = 1.174."
       },
       {
         t: "About 10.5% (exp(0.10) − 1)",
-        why: "The unemployment main effect applies only where the flag is 0, i.e. LTV ≤ 80%. For high-LTV loans the slope is steeper."
+        why: "The main unemployment effect applies only when the flag is 0. That means LTV is 80% or less. High-LTV loans have a steeper slope."
       },
       {
         t: "About 6.2% (exp(0.06) − 1)",
-        why: "The interaction coefficient is the *extra* slope for the flag group, not the whole slope."
+        why: "The interaction term is the extra slope for the flag group. It is not the whole slope."
       },
       {
         t: "About 75% (exp(0.10 + 0.40 + 0.06) − 1)",
-        why: "The 0.40 is a level shift for the flag. It's added once whenever the loan is high-LTV and doesn't change because unemployment moves by 1pp."
+        why: "The 0.40 is a level shift for the flag. It is added once for high-LTV loans. It does not change when unemployment moves by 1 point."
       }
     ],
-    why: "Slope for high-LTV = β_UR + β_UR×LTV = 0.10 + 0.06 = 0.16 per pp, so exp(0.16) − 1 = 17.4%. For low-LTV the slope is 0.10 and the rise is 10.5%.",
-    atWork: "Report an interaction model as a table of slopes by group (with SEs of the sum), not as the raw main-effect coefficients."
+    simple: "For high-LTV loans, the unemployment effect is bigger. Add the main effect and the interaction together. That gives 0.16 per point, about 17.4% growth.",
+    why: "The slope for high-LTV loans = 0.10 + 0.06 = 0.16 per point. So exp(0.16) − 1 = 17.4%. For low-LTV loans the slope is 0.10. The rise is 10.5%.",
+    atWork: "Report an interaction model as a table of slopes by group, with standard errors. Do not present raw main-effect coefficients alone."
   },
   {
     id: "reg-009",
@@ -520,7 +528,7 @@ self.RISKIQ.items.push(
     tier: 3,
     format: "coef",
     card: "reg-interact",
-    q: "A card PD model interacts unemployment with FICO (uncentered). The development memo says 'each 1pp of unemployment raises PD by 146%, the strongest driver in the model.' The book's mean FICO is 700. What is the effect of +1pp unemployment at the mean FICO?",
+    q: "A card PD model interacts unemployment with FICO score, and FICO is not centered. The development memo says: 'each 1 point of unemployment raises PD by 146%, the strongest driver.' The book's average FICO is 700. What is the effect of +1 point of unemployment at FICO 700?",
     exhibit: {
       type: "table",
       head: [
@@ -550,7 +558,7 @@ self.RISKIQ.items.push(
           "0.0003"
         ],
         [
-          "Dep. var: ln(PD)",
+          "What the model predicts: ln(PD)",
           "",
           ""
         ]
@@ -560,23 +568,24 @@ self.RISKIQ.items.push(
       {
         t: "About 22% (exp(0.90 − 0.0010 × 700) − 1)",
         ok: true,
-        why: "Correct. The 0.90 is the slope for a borrower with FICO = 0. At FICO 700 the slope is 0.90 − 0.70 = 0.20, and exp(0.20) = 1.221."
+        why: "Correct. The 0.90 is the slope when FICO = 0. At FICO 700 the slope is 0.90 − 0.70 = 0.20. Then exp(0.20) = 1.221."
       },
       {
         t: "About 146% (exp(0.90) − 1)",
-        why: "That is the memo's number. The main effect is the effect when FICO = 0, a value outside any real book, so it's an extrapolation."
+        why: "That is the memo's number. The main effect is the slope at FICO = 0. No real borrower has that score, so it is an extrapolation."
       },
       {
         t: "About 60%, because the interaction only partially offsets the main effect",
-        why: "The offset is large: 0.0010 × 700 = 0.70 out of 0.90. There is no 'partial' hand-waving here; the slope is computed exactly."
+        why: "The offset is large. 0.0010 × 700 = 0.70, out of 0.90. The slope can be computed exactly, so no partial guess is needed."
       },
       {
-        t: "It can't be determined without re-centering FICO and re-estimating",
-        why: "Re-estimation with a centered variable would give the same slope at 700 with a proper SE, but the point estimate is already available from the table: β₁ + β₃·700."
+        t: "It cannot be determined without re-centering FICO and re-estimating",
+        why: "Re-estimating would give the same slope at 700, with a proper standard error. But the number is already in the table: β₁ + β₃ × 700."
       }
     ],
-    why: "In y = … + β₁x + β₂z + β₃xz, the effect of x is β₁ + β₃z. With z = 700: 0.90 + (−0.0010)(700) = 0.20, so +22.1% per pp. At FICO 780 the slope is 0.12; at 620 it's 0.28. Centering FICO at 700 would make the headline coefficient 0.20.",
-    atWork: "Center continuous variables in interaction terms before you present them, and make the reported 'unemployment sensitivity' the slope at a named borrower profile with its standard error."
+    simple: "The unemployment effect depends on FICO. At FICO 700, the slope is 0.20 per point, not 0.90. That gives about 22%, not 146%.",
+    why: "In y = … + β₁x + β₂z + β₃xz, the effect of x is β₁ + β₃z. With z = 700: 0.90 + (−0.0010)(700) = 0.20. So the rise is +22.1% per point. At FICO 780 the slope is 0.12. At 620 it is 0.28. Centering FICO at 700 would make the headline coefficient 0.20.",
+    atWork: "Center continuous inputs in interaction terms before you present them. Report unemployment sensitivity as the slope at a named borrower profile, with its standard error."
   },
   {
     id: "reg-010",
@@ -584,15 +593,15 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "coef",
     card: "reg-interact",
-    q: "A colleague says unemployment is the model's most important driver because its standardized coefficient (0.36) beats the spread's (0.28). Using the scenario column, which driver contributes more to the stressed NCO rate?",
+    q: "A colleague says unemployment is the model's most important driver. Its standardized coefficient is 0.36. The spread's is 0.28. Using the scenario column, which driver contributes more to the stressed NCO rate?",
     exhibit: {
       type: "table",
       head: [
         "Driver",
         "Coef (on ln NCO)",
-        "Hist. SD",
+        "Historical SD",
         "Std. coef",
-        "Severely adverse move"
+        "Severely adverse scenario move"
       ],
       rows: [
         [
@@ -600,17 +609,17 @@ self.RISKIQ.items.push(
           "0.12",
           "3.0",
           "0.36",
-          "+3.0pp"
+          "+3.0 points"
         ],
         [
           "BBB–Treasury spread (pp)",
           "0.35",
           "0.8",
           "0.28",
-          "+2.5pp"
+          "+2.5 points"
         ],
         [
-          "Dep. var: ln(NCO rate)",
+          "What the model predicts: ln(NCO rate)",
           "",
           "",
           "",
@@ -622,23 +631,24 @@ self.RISKIQ.items.push(
       {
         t: "The spread: 0.35 × 2.5 = 0.875 log points versus 0.12 × 3.0 = 0.36",
         ok: true,
-        why: "Correct. Contribution in a scenario is β × scenario move. The spread's contribution is about 2.4 times unemployment's, even though its standardized coefficient is smaller."
+        why: "Correct. A driver's contribution in a scenario is β × scenario move. The spread's contribution is about 2.4 times unemployment's. Its standardized coefficient is smaller, but its scenario move is larger."
       },
       {
         t: "Unemployment, because a larger standardized coefficient means a larger effect",
-        why: "Standardized coefficients rank importance per historical SD. The scenario moves the spread by 3.1 of its own SDs and unemployment by only 1.0 of its own, so historical SDs are the wrong scale."
+        why: "Standardized coefficients rank importance per historical SD. The scenario moves the spread by 3.1 of its own SDs. It moves unemployment by only 1.0 of its own. So historical SDs are the wrong scale."
       },
       {
         t: "They contribute equally, since both are statistically significant",
-        why: "Significance says nothing about magnitude of contribution."
+        why: "Significance shows whether an effect is likely real. It does not show how big the contribution is."
       },
       {
         t: "The spread, because its raw coefficient 0.35 is larger than 0.12",
-        why: "Right driver, wrong reason. The raw betas are in different units. If the scenario had moved unemployment 10pp and the spread 0.5pp, the answer would flip."
+        why: "Right driver, wrong reason. The raw coefficients are in different units. If the scenario moved unemployment 10 points and the spread 0.5 points, the answer would flip."
       }
     ],
-    why: "Spread: 0.35 × 2.5 = 0.875, or exp(0.875) = 2.4× the NCO rate. Unemployment: 0.12 × 3.0 = 0.36, or 1.43×. Total 1.235 log points (3.4×). The spread's scenario move is 2.5/0.8 = 3.1 SDs; unemployment's is 3.0/3.0 = 1.0 SD, so a standardized coefficient hides this.",
-    atWork: "Build a driver attribution table (β × scenario move, per quarter) for every stressed path. Rank importance on that, not on standardized betas."
+    simple: "Contribution equals the coefficient times the scenario move. The spread moves more in this scenario, so it adds more to stressed NCOs.",
+    why: "Spread: 0.35 × 2.5 = 0.875, so exp(0.875) = 2.4 times the NCO rate. Unemployment: 0.12 × 3.0 = 0.36, so 1.43 times. Total 1.235 log points, about 3.4 times. The spread moves 2.5 / 0.8 = 3.1 of its own SDs. Unemployment moves 3.0 / 3.0 = 1.0 SD.",
+    atWork: "For every stressed path, build a driver table: coefficient × scenario move, by quarter. Rank drivers on that, not on standardized coefficients."
   },
   {
     id: "reg-011",
@@ -646,7 +656,7 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "coef",
     card: "reg-omit",
-    q: "A reviewer notes that none of the three unemployment lags in your NCO model is significant at 5% and suggests dropping all of them. The joint test result is below. What is the right response?",
+    q: "A reviewer notes that none of the three unemployment lags in your NCO model is significant at 5%. A lag is the value from an earlier quarter. They suggest dropping all three. The joint test is below. What is the right response?",
     exhibit: {
       type: "table",
       head: [
@@ -681,7 +691,7 @@ self.RISKIQ.items.push(
           ""
         ],
         [
-          "Correlation between adjacent lags",
+          "Correlation between neighboring lags",
           "0.96",
           "",
           ""
@@ -692,23 +702,24 @@ self.RISKIQ.items.push(
       {
         t: "Keep the block: the lags are jointly significant. Test their sum, or smooth the lag structure",
         ok: true,
-        why: "Correct. The 0.96 correlation between adjacent lags inflates each SE, so individual t-stats are uninformative. The combined effect (sum ≈ 0.75) is well determined; a distributed-lag restriction or a single smoothed term is the usual remedy."
+        why: "Correct. A 0.96 correlation between neighboring lags inflates each standard error. So single t-stats say little. The sum (about 0.75) is well measured. A restriction across lags is the usual fix."
       },
       {
         t: "Drop all three: none is individually significant at 5%, so none earns a place in the model",
-        why: "Individual t-tests are the wrong test for a block of collinear regressors. Dropping them removes the model's main macro channel and produces severe omitted-variable bias elsewhere."
+        why: "Single t-tests are the wrong test for a group of overlapping inputs. Dropping them removes the main macro channel. That causes serious omitted-variable bias elsewhere."
       },
       {
         t: "Keep only lag 0, which has the largest t-stat, and drop lags 1 and 2 to remove the collinearity",
-        why: "Picking the biggest t-stat is a results-driven choice. Lag 0 would then absorb the other lags' effects, and the timing structure would be distorted."
+        why: "Picking the biggest t-stat is a choice driven by results. Lag 0 would then absorb the other lags' effects. The timing pattern would be distorted."
       },
       {
         t: "The joint F-test is not valid here because the regressors are 0.96 correlated, so rely on the individual t-stats",
-        why: "The joint F-test remains valid under collinearity. What collinearity destroys is the individual coefficients' precision, not the joint test."
+        why: "The joint F-test still works under collinearity. Collinearity damages the precision of single coefficients, not the joint test."
       }
     ],
-    why: "Collinearity inflates the variance of each coefficient but not the variance of their sum or of the joint test. 'Jointly significant, individually insignificant' is the classic signature. Rule: test the block, report the sum.",
-    atWork: "When a validator challenges lag terms on t-stats, answer with the joint F-test and the sum of lag coefficients with its SE."
+    simple: "When inputs move together, single t-stats are unreliable. A joint test checks the whole group at once. Here the group is significant, so keep it.",
+    why: "Collinearity inflates the variance of each coefficient. It does not inflate the variance of their sum, or of the joint test. Jointly significant but individually insignificant is the classic sign. The rule: test the group, then report the sum.",
+    atWork: "When a validator challenges lag terms using t-stats, answer with the joint F-test. Also give the sum of the lag coefficients, with its standard error."
   },
   {
     id: "reg-012",
@@ -716,14 +727,14 @@ self.RISKIQ.items.push(
     tier: 2,
     format: "coef",
     card: "reg-omit",
-    q: "Dropping 2020–2023 from the sample flips the GDP growth coefficient from positive (wrong sign) to negative while unemployment moves modestly. A reviewer asks what you conclude and what you do about it.",
+    q: "Dropping 2020 to 2023 from the sample flips the GDP growth coefficient. It goes from positive, the wrong sign, to negative. Unemployment changes only a little. A reviewer asks what you conclude and what you do about it.",
     exhibit: {
       type: "table",
       head: [
         "Term",
         "2005–2023",
         "2005–2019",
-        "VIF"
+        "VIF (variance inflation factor)"
       ],
       rows: [
         [
@@ -733,25 +744,25 @@ self.RISKIQ.items.push(
           "14.2"
         ],
         [
-          "Real GDP growth (pp, y/y)",
+          "Real GDP growth (pp, year on year)",
           "+0.08 (0.06)",
           "-0.15 (0.07)",
           "13.1"
         ],
         [
-          "HPI growth (pp, y/y)",
+          "House price index (HPI) growth (pp, year on year)",
           "-0.03 (0.01)",
           "-0.03 (0.01)",
           "2.4"
         ],
         [
-          "Corr(unemployment, GDP growth)",
+          "Correlation: unemployment and GDP growth",
           "-0.91",
           "-0.88",
           ""
         ],
         [
-          "Dep. var: ln(NCO rate)",
+          "What the model predicts: ln(NCO rate)",
           "",
           "",
           ""
@@ -760,25 +771,26 @@ self.RISKIQ.items.push(
     },
     options: [
       {
-        t: "The split is unstable, a collinearity symptom. Choose drivers on conceptual grounds, then test stressed-loss sensitivity",
+        t: "The results are unstable. This is a sign of collinearity. Pick drivers for sound economic reasons, then test stressed-loss sensitivity",
         ok: true,
-        why: "Correct. High VIF and sign instability say the two coefficients are individually poorly identified. What matters is the combined effect, so pick one representation (or one combined indicator) conceptually, then test stability and whether the stress projection is robust to the choice."
+        why: "Correct. High VIF and flipping signs show the two coefficients are poorly identified. What matters is their combined effect. Pick one representation for sound reasons, then test whether the stress path holds up."
       },
       {
         t: "VIFs above 10 show the OLS assumptions are violated, so the coefficients are biased and the model must be rebuilt",
-        why: "Collinearity does not bias OLS. It inflates variance and makes estimates sample-sensitive. Bias comes from omitted variables or endogeneity."
+        why: "Collinearity does not bias OLS. It inflates variance and makes estimates sensitive to the sample. Bias comes from omitted variables or from inputs linked to the error."
       },
       {
         t: "Collinearity only affects forecasts, not coefficient interpretation, so keep both as estimated and cite the full-sample fit",
-        why: "It's the reverse. Collinearity wrecks coefficient interpretation. Forecasting is fine only if scenario paths preserve the historical correlation, and a stress scenario may not."
+        why: "It is the reverse. Collinearity ruins coefficient interpretation. Forecasts are fine only if scenario paths keep the historical correlation. A stress scenario may not."
       },
       {
         t: "Drop GDP growth because it has the wrong sign in the full sample, and re-estimate on 2005–2023 without it",
-        why: "Dropping on sign alone is results-driven. Also, dropping a relevant correlated variable can bias unemployment's coefficient. The choice needs a conceptual justification and a sensitivity run."
+        why: "Dropping a driver on sign alone is driven by results. Dropping a correlated variable can also bias the unemployment coefficient. The choice needs an economic reason and a sensitivity test."
       }
     ],
-    why: "With a −0.9 correlation the two variables carry nearly the same information. The regression can't tell their effects apart, so each flips between samples. The stable quantity is the combination.",
-    atWork: "Rerun the model on two sub-samples and compare coefficients and stressed paths. If the stress result moves materially, document it and consider an overlay."
+    simple: "The two growth inputs move together, so the model cannot separate them. Their signs flip between samples. Pick drivers for economic reasons, then test the stress results.",
+    why: "With a −0.9 correlation, the two variables carry nearly the same information. The regression cannot tell their effects apart, so each flips between samples. The stable quantity is their combined effect.",
+    atWork: "Rerun the model on two sub-samples. Compare the coefficients and the stressed paths. If the stress result moves a lot, document it and consider a management overlay."
   },
   {
     id: "reg-013",
@@ -786,27 +798,28 @@ self.RISKIQ.items.push(
     tier: 1,
     format: "mcq",
     card: "reg-omit",
-    q: "Your CRE NCO regression includes unemployment but omits CRE price growth. In the data, higher unemployment goes with falling CRE prices, and falling prices raise NCOs. In which direction is the unemployment coefficient biased?",
+    q: "Your commercial real estate (CRE) net charge-off (NCO) regression includes unemployment. It leaves out CRE price growth. In the data, higher unemployment goes with falling CRE prices. Falling prices raise NCOs. In which direction is the unemployment coefficient biased?",
     options: [
       {
-        t: "Upward: it soaks up part of the omitted price effect",
+        t: "Upward: it picks up part of the missing price effect",
         ok: true,
-        why: "Correct. Bias = γ·δ. The omitted variable's effect on NCO (price growth, γ < 0) times its slope on unemployment (δ < 0) is positive, so the coefficient overstates the pure unemployment effect."
+        why: "Correct. Bias = γ × δ. Here γ is the missing variable's effect on NCO (price growth, γ < 0). δ is its slope on unemployment (δ < 0). Their product is positive, so the coefficient is too high."
       },
       {
         t: "Downward: price growth's effect works against unemployment and partly cancels it",
-        why: "That mixes up the signs. Both links are negative (prices fall with unemployment, and falling prices raise NCO), so the two negatives multiply to a positive bias."
+        why: "This mixes up the signs. Both links are negative: prices fall with unemployment, and falling prices raise NCOs. Two negatives multiply to a positive bias."
       },
       {
         t: "No bias, because price growth is not a variable of interest in the model",
-        why: "OVB doesn't depend on whether you care about the omitted variable. It depends on the omitted variable being correlated with an included one and also driving the outcome."
+        why: "Bias does not depend on whether you care about the missing variable. It depends on that variable being linked to an included driver and also driving the outcome."
       },
       {
-        t: "Cannot say without the omitted variable's coefficient estimate and its correlation",
-        why: "You only need the signs of the two relationships for direction; magnitude needs estimates."
+        t: "Cannot say without the missing variable's coefficient and its link to unemployment",
+        why: "You only need the signs of the two links to get the direction. Size needs the estimates."
       }
     ],
-    why: "Short-regression β = β_long + γ·δ. Here γ (price growth on NCO) < 0 and δ (price growth on unemployment) < 0, so the bias is positive. For projection under a scenario with history-like co-movement, the short model may still forecast acceptably, but the attribution to unemployment is wrong.",
-    atWork: "For every key coefficient in a model review, write the sign of γ·δ for the most important omitted driver. If the bias runs the same way as the result you want, say so."
+    simple: "Leaving out CRE price growth pushes its effect onto unemployment. Both links have negative signs, so the bias is upward.",
+    why: "A short regression's β = β_long + γ × δ. Here γ (price growth on NCO) is negative, and δ (price growth on unemployment) is negative. So the bias is positive. For a scenario like history, the short model may still forecast well. But credit for losses given to unemployment is overstated.",
+    atWork: "For each key coefficient in a model review, write the sign of γ × δ for the biggest missing driver. If the bias runs the same way as the result you want, say so."
   },
 );

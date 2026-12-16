@@ -47,6 +47,8 @@ export function validate(bank) {
     if (!str(it.q)) err(id, "needs q");
     if (!str(it.why)) err(id, "needs why");
     if (!str(it.atWork)) err(id, "needs atWork");
+    if (!str(it.simple)) err(id, "needs simple (plain-English explanation)");
+    else if (it.simple.split(/\s+/).length > 45) err(id, "simple must be at most 45 words");
     if (it.card && !cardIds.has(it.card)) err(id, "unknown card " + it.card);
     if (it.exhibit) checkExhibit(it.exhibit, (m) => err(id, m));
 

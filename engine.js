@@ -18,10 +18,10 @@
 
   function newState(topics) {
     return {
-      v: 1, xp: 0, combo: 0, best: 0,
+      v: 2, xp: 0, combo: 0, best: 0,
       streak: 0, lastDay: null,
       sound: true, diagDone: false,
-      level: Object.fromEntries(topics.map((t) => [t.id, 2])), // 0..4 per topic
+      level: Object.fromEntries(topics.map((t) => [t.id, 0])), // 0..4 per topic; everyone starts at the easiest tier
       wins: Object.fromEntries(topics.map((t) => [t.id, 0])), // consecutive correct at/above tier, for level-up
       items: {}, // id -> { box, due, seen, right }
       cardsSeen: {},
@@ -179,15 +179,15 @@
     return any[Math.floor(rand() * any.length)] ?? items[0];
   }
 
-  // 15 items: 1 tier-2 per topic + 4 tier-3 from core topics.
+  // ~15 items: 1 tier-1 per topic + 4 tier-2 from core topics. Gentle on purpose: it can only place you up to level 2.
   function diagnosticSet(items, topics, rand = Math.random) {
     const pick = (arr) => arr[Math.floor(rand() * arr.length)];
     const out = [];
     for (const t of topics) {
-      const pool = items.filter((i) => i.topic === t.id && i.tier === 2 && i.format !== "chain");
+      const pool = items.filter((i) => i.topic === t.id && i.tier === 1 && i.format !== "chain");
       if (pool.length) out.push(pick(pool));
     }
-    const hard = items.filter((i) => i.tier === 3 && topics.find((t) => t.id === i.topic)?.core && !out.includes(i));
+    const hard = items.filter((i) => i.tier === 2 && i.format !== "chain" && topics.find((t) => t.id === i.topic)?.core && !out.includes(i));
     for (let k = 0; k < 4 && hard.length; k++) out.push(hard.splice(Math.floor(rand() * hard.length), 1)[0]);
     return out;
   }
@@ -197,8 +197,8 @@
     const per = {};
     for (const { item, correct } of results) (per[item.topic] ||= []).push(correct ? item.tier : -1);
     for (const [t, rs] of Object.entries(per)) {
-      const wonHard = rs.includes(3), wonMid = rs.includes(2), lost = rs.includes(-1);
-      state.level[t] = wonHard && !lost ? 4 : wonHard || (wonMid && !lost) ? 3 : wonMid ? 2 : 1;
+      const lost = rs.includes(-1), wonMid = rs.some((r) => r >= 2);
+      state.level[t] = lost ? 0 : wonMid ? 2 : 1;
     }
     state.diagDone = true;
     state.bosses = []; // levels were just reset, so level-ups during the diagnostic don't count
@@ -219,8 +219,13 @@
     if (!s.startsWith(PREFIX)) throw new Error("Not a RiskIQ code");
     const bin = atob(s.slice(PREFIX.length));
     const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    if (obj.v !== 1 || typeof obj.xp !== "number" || !obj.level || !obj.items) throw new Error("Code is damaged or from another version");
-    return obj;
+    if (![1, 2].includes(obj.v) || typeof obj.xp !== "number" || !obj.level || !obj.items) throw new Error("Code is damaged or from another version");
+    return migrate(obj);
+  }
+  // v1 started everyone at level 2, which proved too hard: drop to at most level 1 once.
+  function migrate(s) {
+    if (s.v === 1) { for (const k of Object.keys(s.level)) s.level[k] = Math.min(s.level[k], 1); s.bosses = []; s.v = 2; }
+    return s;
   }
 
   // Calibration: how close "sure" accuracy is to 100%, "think" to ~70%, "guess" to ~40%.
@@ -240,5 +245,5 @@
     return a;
   };
 
-  root.Engine = { BOXES, RANKS, newState, tierFor, grade, xpFor, record, rankOf, rng, dailyCase, bossFor, pickNext, diagnosticSet, applyDiagnostic, encodeState, decodeState, calibration, shuffle, dayKey, today };
+  root.Engine = { migrate, BOXES, RANKS, newState, tierFor, grade, xpFor, record, rankOf, rng, dailyCase, bossFor, pickNext, diagnosticSet, applyDiagnostic, encodeState, decodeState, calibration, shuffle, dayKey, today };
 })(typeof self !== "undefined" ? self : globalThis);
